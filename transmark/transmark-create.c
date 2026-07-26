@@ -67,6 +67,7 @@ static ESL_OPTIONS options[] = {
   /* name         type           default    env   range       togs  reqs  incomp           help                                                                docgroup */
   { "-h",         eslARG_NONE,   FALSE,     NULL, NULL,       NULL, NULL, NULL,            "help; show brief info on version and usage",                       1 },
   { "-D",         eslARG_INFILE, FALSE,     NULL, NULL,       NULL, NULL, NULL,            "insert decoy translated protein seq in neg seq <msadb>",           1 },
+  { "--decoyfrac",eslARG_REAL,   "0.05",    NULL, "0<x<=1.0", NULL, "-D", NULL,            "w/-D, fraction of background seq length to plant as decoy ORFs",  1 },
   { "-S",         eslARG_NONE,   FALSE,     NULL, NULL,       NULL, NULL, NULL,            "do not generate with an HMM, shuffle seqs from <seqdb>",           99 },
   { "-1",         eslARG_REAL,   "0.60",    NULL, "0<x<=1.0", NULL, NULL, NULL,            "require all test seqs to have < x id to training",                 1 },
   { "-2",         eslARG_REAL,   "0.70",    NULL, "0<x<=1.0", NULL, NULL, NULL,            "require all test seqs to have < x id to each other",               1 },
@@ -119,6 +120,7 @@ struct cfg_s {
   double          idthresh2;     /* fractional identity threshold for selecting test seqs   */
   double          idthresh3;     /* fractional identity threshold for train/test split (min)*/
   double          frameshift;   /*rate at which to place indels into positive sequences*/
+  double          decoyfrac;    /* w/-D, fraction of background seq length to plant as decoy ORFs */
   int             min_ntrain;    /* minimum number of sequences in the training set */
   int             min_ntest;     /* minimum number of sequences in the test set */
   int             max_ntrain;    /* maximum number of test domains per input alignment; 0=unlimited */
@@ -271,7 +273,7 @@ main(int argc, char **argv)
   int           num_decoy_seq_for_neg_seq = 0;         /* number of decoy sequences to                                      */
   int           num_decoy_ORFs            = 0;         /* number of total shuffled decoy ORFs to add to background sequence */
   ESL_ALPHABET *decoy_alphabet            = NULL;      /* biological alphabet                                               */
-  int           MAX_DECOY_MSA_NAMES       = 20000;     
+  int           MAX_DECOY_MSA_NAMES       = 50000;     
   char*         decoy_msa_names[MAX_DECOY_MSA_NAMES];  
   int           num_decoy_msa_names       = 0;         /* number of MSAs in the decoy alignment file                        */
   char *        ssifile                   = NULL; 
@@ -337,6 +339,7 @@ main(int argc, char **argv)
   cfg.nneg       = esl_opt_GetInteger(go, "-N");
   cfg.negL       = esl_opt_GetInteger(go, "-L");
   cfg.negchunkL  = esl_opt_GetInteger(go, "-C");
+  cfg.decoyfrac  = esl_opt_GetReal(go, "--decoyfrac");
   cfg.max_ntest  = (esl_opt_IsOn(go, "--maxtest")  ? esl_opt_GetInteger(go, "--maxtest")  : 0);
   cfg.max_ntrain = (esl_opt_IsOn(go, "--maxtrain") ? esl_opt_GetInteger(go, "--maxtrain") : 0);
   cfg.max_families = (esl_opt_IsOn(go, "--maxfams") ? esl_opt_GetInteger(go, "--maxfams") : (cfg.nneg * cfg.negL / 1000000));
@@ -420,14 +423,14 @@ main(int argc, char **argv)
     esl_msafile_Close(decoymsafp);
 
    
-    /* we will put a certain number of decoy ORFs in a background sequence 
-     * We want about 5% of the background sequence to be decoy ORFs
+    /* we will put a certain number of decoy ORFs in a background sequence
+     * We want about <cfg.decoyfrac> (default 5%) of the background sequence to be decoy ORFs
      * Each pseudo-chromosome/background sequence is length cfg.L
      * Protein sequences will be ~300 aa on avg;  call it 1000 bases
-     * So plant about 0.05 * cfg.L ORFs per chromosome, so we get ~5% coding sequence       
+     * So plant about cfg.decoyfrac * cfg.L ORFs per chromosome, so we get ~<cfg.decoyfrac> coding sequence
      * NOTE cfg.L will need to be at least 1000 to hold a complete ORF
      */
-    num_decoy_seq_for_neg_seq = 0.05*cfg.negL/1000;
+    num_decoy_seq_for_neg_seq = cfg.decoyfrac*cfg.negL/1000;
     printf("transmark-create: Number of decoy sequences to plant per background sequence = %d\n", num_decoy_seq_for_neg_seq);
     if (num_decoy_seq_for_neg_seq <= 0) esl_fatal("The number of decoy ORFs \
                    to insert is less than 1: %d\n", num_decoy_seq_for_neg_seq);

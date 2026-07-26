@@ -6,7 +6,7 @@ This directory includes:
 1. The seed-files directory which includes zipped files containing all pre-made test and train sets
 2. All code necessary to build a transmark benchmark
 3. All code necessary to create the required query and target formats for the following sequence alignment software:
-     1. bathsearch
+     1. bathsearch (versions 1.x.x)
      2. tblastn
      3. mmseqs
      4. lastal
@@ -43,7 +43,7 @@ The \<frameshift rate\> is your desired rate of simulated frameshifts in the emb
 
 For example:
 ```
-./transmark-create --pre -N 10 -L 100000000 -R 10 -E 10 --maxtrain 30 --maxtest 20 --maxfams 1500 -D ~/PFAM/Pfam-A.seed tanskmark00 seed-files/train-test.DNA.tfile seed-files/train-test.AA.tfile  ~/ncbi-blast-2.14.1+/bin/ ~/hmmer/easel/  0.0
+./transmark-create --pre -N 10 -L 100000000 -R 10 -E 10 --maxtrain 30 --maxtest 20 --maxfams 1500 -D ~/PFAM/Pfam-A.seed transmark00 seed-files/train-test.DNA.tfile seed-files/train-test.AA.tfile  ~/ncbi-blast-2.14.1+/bin/ ~/BATH/easel/miniapps/  transmark3-bg.hmm 0.0
 ```
 To create an overextension benchmark like the ones used in the BATH manuscript (which embeds only the middle 50% of each test sequence) simply add the --over flag. 
 
@@ -56,9 +56,9 @@ bash prepare_queries_and_targets.sh <benchmark name> <benchmark directory> <blas
 ```
 For example:
 ```
-bash prepare_queries_and_targets.sh  tanskmark00 ~/BATH-paper/transmark/ ~/ncbi-blast-2.14.1+/bin/ ~/last/bin/ ~/MMseqs2/build/src ~/hmmer/src/ ~/BATH/src ~/diamond 16
+bash prepare_queries_and_targets.sh  transmark00 ~/BATH-paper/transmark/ ~/ncbi-blast-2.14.1+/bin/ ~/last/bin/ ~/MMseqs2/build/src ~/hmmer/src/ ~/BATH/src ~/diamond 16
 ```
-The /<cpus available/> is what it sounds like - the number of CPUs available for paralyzing on your system. 
+The <cpus available> is what it sounds like - the number of CPUs available for parallelizing on your system. 
 
 4. You should now have all the files you need to run the tools on your benchmark. To do this you will run each of the files starting with "x-" followed by the toolname. Each of these files takes the same set of command line arguments (with the exception of x-last):
 ```
@@ -66,18 +66,18 @@ x-toolname <tool directory> <benchmark directory> <results directory> <results f
 ```
 For example:
 ```
-x-bathsearch ~/BATH/src ~/BATH-paper/transmark/ ~/transmark00-results/BATH/ bath-results  transmark00-AA.bhmm transamark00.pos transmark00.fa 16 100
+x-bathsearch ~/BATH/src ~/BATH-paper/transmark/ ~/transmark00-results/BATH/ bath-results  transmark00-AA.bhmm transmark00.pos transmark00.fa 16 100
 ```
 
 To run x-last you need one additional argument at the end of the command giving the average length of your target sequences. This can be determined by running esl-seqstat on the target file.
 
 5. Once you have run a tool on a transmark benchmark you can analyze the results by running transmark-pp.sh with the following command line arguments.
 ```
-bash transmark-pp.sh <benchmark directory> <results filename> <results directory> <analysis filename> <toolname> 
+bash transmark-pp.sh <benchmark directory> <benchmark basename> <results directory> <analysis filename> <toolname> 
 ```
 For example:
 ```
-bash transmark-pp.sh ~/BATH-paper/transmark bath-results ~/transmark00-results/BATH/ bath-analysis bathsearch
+bash transmark-pp.sh ~/BATH-paper/transmark transmark00 ~/transmark00-results/BATH/ bath-analysis bathsearch
 ``` 
 This will produce the following files:
 	1. bath-analysis.xy  - contains the x and y coordinates for creating ROC plots
