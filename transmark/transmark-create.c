@@ -2689,7 +2689,7 @@ convert_amino_to_DNA(char amino_char, char * cDNA_seq, ESL_RANDOMNESS *rng)
                                 {'S', 6, {"TCT", "TCC", "TCA", "TCG", "AGT", "AGC"}},
                                 {'T', 4, {"ACT", "ACC", "ACA", "ACG", "",    ""}},
                                 {'W', 1, {"TGG", "",    "",    "",    "",    ""}},
-                                {'Y', 2, {"TAT", "TAG", "",    "",    "",    ""}},
+                                {'Y', 2, {"TAT", "TAC", "",    "",    "",    ""}},
                                 {'V', 4, {"GTT", "GTC", "GTA", "GTG", "",    ""}},
                                 {'X', 6, {"TTA", "TTG", "CTT", "CTC", "CTA", "CTG"}}, /* use Leucine for unknown amino acid */
                                 {'0', 0, {NULL, NULL, NULL, NULL, NULL, NULL}}
